@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NKRI — Normal Quiz</title>
+  <style>
+    :root{ --merah:#c62828; --putih:#ffffff; }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--putih) 0 48%,var(--merah) 48% 100%);font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    .wrap{max-width:760px;margin:32px auto;padding:16px}
+    .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+    .title{margin:0 0 6px 0}
+    .muted{color:#666;font-size:13px}
+    .q-card{background:#fff;border-radius:10px;padding:14px;border:1px solid #eee;margin-top:12px}
+    .q-title{margin:0 0 10px 0;font-weight:600}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn-choice{padding:10px;border-radius:10px;border:1px solid #ddd;background:#fafafa;cursor:pointer;text-align:left}
+    .btn-choice.correct{border-color:#2e7d32;background:#e8f5e9}
+    .btn-choice.wrong{border-color:#b71c1c;background:#ffebee}
+    .q-feedback{font-size:13px;margin-top:8px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .btn{padding:12px;border-radius:10px;border:1px solid #ddd;background:#fafafa;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--merah),#e53935);color:#fff;border:0}
+  </style>
+  <script>
+    // Guard: harus login
+    (function(){
+      try{ const cur = JSON.parse(localStorage.getItem('nkri_demo_current')||'null'); if(!cur){ window.location.replace('index.html'); } }catch(_){ window.location.replace('index.html'); }
+    })();
+  </script>
+  <script>
+    const QUESTIONS = [
+      { q: 'Bentuk negara Indonesia ditetapkan dalam UUD 1945 Pasal...', opts: {A:'Pasal 1 ayat (1)', B:'Pasal 1 ayat (2)', C:'Pasal 2 ayat (1)', D:'Pasal 3 ayat (1)'}, ans: 'A' },
+      { q: 'Prinsip utama yang menjadi dasar berdirinya NKRI adalah...', opts: {A:'Keadilan sosial', B:'Persatuan dan kesatuan', C:'Kekuasaan pemerintah pusat', D:'Kedaulatan rakyat'}, ans: 'B' },
+      { q: 'NKRI terbentuk dari hasil perjuangan bangsa Indonesia dalam...', opts: {A:'Menghadapi penjajahan dan mewujudkan kemerdekaan', B:'Menjaga hubungan dengan negara lain', C:'Membentuk pemerintahan daerah', D:'Menyusun kebijakan luar negeri'}, ans: 'A' },
+      { q: 'Semboyan Bhinneka Tunggal Ika terdapat pada lambang negara Indonesia yaitu...', opts: {A:'Bendera Merah Putih', B:'Burung Garuda', C:'UUD 1945', D:'Pancasila'}, ans: 'B' },
+      { q: 'Salah satu ancaman terhadap keutuhan NKRI adalah...', opts: {A:'Gotong royong antar daerah', B:'Meningkatnya semangat nasionalisme', C:'Konflik antarsuku dan daerah', D:'Pengamalan nilai-nilai Pancasila'}, ans: 'C' },
+      { q: 'Sikap yang mencerminkan semangat menjaga keutuhan NKRI adalah...', opts: {A:'Mementingkan daerah sendiri', B:'Menjaga persatuan dalam keberagaman', C:'Membeda-bedakan teman berdasarkan asal daerah', D:'Menghindari kegiatan sosial'}, ans: 'B' },
+      { q: 'Warga negara Indonesia wajib ikut serta dalam upaya bela negara, karena...', opts: {A:'Indonesia sering berperang', B:'Bela negara adalah kewajiban setiap warga negara', C:'Pemerintah mewajibkan wajib militer', D:'Untuk mendapatkan penghargaan'}, ans: 'B' },
+      { q: 'Tujuan utama dibentuknya NKRI adalah...', opts: {A:'Mewujudkan pemerintahan yang berkuasa penuh', B:'Menyatukan seluruh wilayah dan rakyat Indonesia', C:'Meningkatkan kekuasaan pusat terhadap daerah', D:'Meniru sistem negara lain'}, ans: 'B' },
+      { q: 'Dalam sistem pemerintahan NKRI, kekuasaan tertinggi berada di tangan...', opts: {A:'Presiden', B:'Rakyat', C:'DPR', D:'MPR'}, ans: 'B' },
+      { q: 'Salah satu contoh pengamalan nilai persatuan dalam kehidupan sehari-hari adalah...', opts: {A:'Menolak bekerja sama dengan orang dari daerah lain', B:'Mengutamakan kepentingan pribadi', C:'Menghargai perbedaan dan bekerja sama demi tujuan bersama', D:'Membeda-bedakan teman berdasarkan agama'}, ans: 'C' },
+    ];
+
+    window.addEventListener('DOMContentLoaded', function(){
+      const list = document.getElementById('list');
+      let score = 0;
+      let answeredCount = 0;
+      QUESTIONS.forEach((item, idx) => {
+        const box = document.createElement('div'); box.className='q-card';
+        const t = document.createElement('div'); t.className='q-title'; t.textContent=(idx+1)+'. '+item.q;
+        const choices = document.createElement('div'); choices.className='choices';
+        const fb = document.createElement('div'); fb.className='q-feedback muted';
+        ['A','B','C','D'].forEach(letter=>{
+          const btn=document.createElement('button');
+          btn.type='button'; btn.className='btn-choice'; btn.textContent=letter+'. '+item.opts[letter];
+          btn.addEventListener('click', ()=>{
+            const all = choices.querySelectorAll('button');
+            all.forEach(b=>{ b.disabled=true; b.classList.remove('correct','wrong'); });
+            const correct = (letter===item.ans);
+            btn.classList.add(correct?'correct':'wrong');
+            fb.textContent = correct? 'Benar.' : ('Salah. Jawaban yang benar: '+item.ans+'. '+item.opts[item.ans]);
+            fb.style.color = correct? '#2e7d32' : '#b71c1c';
+            if(correct) score += 10;
+            answeredCount += 1;
+            if(answeredCount === QUESTIONS.length){
+              const showBtn = document.getElementById('show-score');
+              if(showBtn) showBtn.style.display = 'inline-block';
+            }
+          });
+          choices.appendChild(btn);
+        });
+        box.appendChild(t); box.appendChild(choices); box.appendChild(fb); list.appendChild(box);
+      });
+
+      document.getElementById('show-score').addEventListener('click', ()=>{
+        alert('Skor Anda: '+score+' / '+(QUESTIONS.length*10));
+      });
+      document.getElementById('back').addEventListener('click', ()=>{ window.location.href='levels.html'; });
+      document.getElementById('logout').addEventListener('click', ()=>{ localStorage.removeItem('nkri_demo_current'); window.location.replace('index.html'); });
+    });
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h2 class="title">Normal — Kuis NKRI</h2>
+      <div id="list"></div>
+      <div class="row">
+        <button id="back" class="btn">Kembali</button>
+        <button id="show-score" class="btn btn-primary" style="display:none">Lihat Skor</button>
+        <button id="logout" class="btn btn-primary">Logout</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+
+

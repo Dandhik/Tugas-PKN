@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NKRI — Pilih Level</title>
+  <style>
+    :root{
+      --merah:#c62828;
+      --putih:#ffffff;
+      --gelap:#1f1f1f;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--putih) 0 48%,var(--merah) 48% 100%);font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    .wrap{max-width:640px;margin:48px auto;padding:20px}
+    .card{background:var(--putih);border-radius:12px;padding:22px;box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+    .title{margin:0 0 16px 0}
+    .btn{padding:12px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--merah),#e53935);color:var(--putih)}
+    .btn-ghost{background:transparent;border:1px solid #ddd}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .muted{color:#666;font-size:13px}
+    .q-card{background:#fff;border-radius:10px;padding:14px;border:1px solid #eee;margin-top:12px}
+    .q-title{margin:0 0 10px 0;font-weight:600}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn-choice{padding:10px;border-radius:10px;border:1px solid #ddd;background:#fafafa;cursor:pointer;text-align:left}
+    .btn-choice.correct{border-color:#2e7d32;background:#e8f5e9}
+    .btn-choice.wrong{border-color:#b71c1c;background:#ffebee}
+    .q-feedback{font-size:13px;margin-top:8px}
+  </style>
+  <script>
+    // Guard: redirect ke login jika belum login
+    (function(){
+      try{
+        const cur = JSON.parse(localStorage.getItem('nkri_demo_current')||'null');
+        if(!cur){ window.location.replace('index.html'); return }
+        window.__currentUser = cur;
+      }catch(_){ window.location.replace('index.html'); }
+    })();
+  </script>
+  <script>
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]});}
+    // Hilangkan logika tombol aktif/merah — semua tetap gaya ghost
+
+    const EASY_QUESTIONS = [
+      { q: 'NKRI adalah singkatan dari...', opts: {A:'Negara Kesatuan Republik Indonesia', B:'Negara Kemerdekaan Rakyat Indonesia', C:'Negara Kepulauan Republik Indonesia', D:'Negara Kebangsaan Rakyat Indonesia'}, ans: 'A' },
+      { q: 'Dasar negara Indonesia adalah...', opts: {A:'UUD 1945', B:'Pancasila', C:'Proklamasi', D:'Bhinneka Tunggal Ika'}, ans: 'B' },
+      { q: 'Semboyan bangsa Indonesia adalah...', opts: {A:'Tut Wuri Handayani', B:'Merdeka atau Mati', C:'Bhinneka Tunggal Ika', D:'Garuda Pancasila'}, ans: 'C' },
+      { q: 'Bentuk negara Indonesia adalah...', opts: {A:'Republik Federal', B:'Kerajaan', C:'Negara Kesatuan', D:'Negara Bagian'}, ans: 'C' },
+      { q: 'NKRI diproklamasikan pada tanggal...', opts: {A:'17 Agustus 1945', B:'10 November 1945', C:'1 Juni 1945', D:'5 Juli 1959'}, ans: 'A' },
+      { q: 'Lambang negara Indonesia adalah...', opts: {A:'Bendera Merah Putih', B:'Garuda Pancasila', C:'Lagu Indonesia Raya', D:'Burung Rajawali'}, ans: 'B' },
+      { q: 'Lagu kebangsaan Indonesia berjudul...', opts: {A:'Indonesia Merdeka', B:'Tanah Airku', C:'Garuda Pancasila', D:'Indonesia Raya'}, ans: 'D' },
+      { q: 'Arti semboyan Bhinneka Tunggal Ika adalah...', opts: {A:'Bersatu kita teguh', B:'Berbeda-beda tetapi tetap satu', C:'Satu nusa satu bangsa', D:'Indonesia maju bersama'}, ans: 'B' },
+      { q: 'Tujuan utama menjaga keutuhan NKRI adalah...', opts: {A:'Agar negara lain takut', B:'Agar Indonesia tetap bersatu dan damai', C:'Agar pemerintah mudah mengatur rakyat', D:'Agar semua daerah menjadi sama'}, ans: 'B' },
+      { q: 'Bendera Merah Putih melambangkan...', opts: {A:'Keberanian dan kesucian', B:'Kekuatan dan kemerdekaan', C:'Keadilan dan kesejahteraan', D:'Perdamaian dan persatuan'}, ans: 'A' },
+    ];
+
+    function renderEasyQuiz(){
+      const container = document.getElementById('content');
+      container.innerHTML = '';
+      EASY_QUESTIONS.forEach((item, idx) => {
+        const box = document.createElement('div');
+        box.className = 'q-card';
+        const title = document.createElement('div');
+        title.className = 'q-title';
+        title.textContent = (idx+1) + '. ' + item.q;
+        const choices = document.createElement('div');
+        choices.className = 'choices';
+
+        const feedback = document.createElement('div');
+        feedback.className = 'q-feedback muted';
+
+        ['A','B','C','D'].forEach(letter => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-choice';
+          btn.textContent = letter + '. ' + item.opts[letter];
+          btn.addEventListener('click', function(){
+            // disable all buttons after selection and mark state
+            const all = choices.querySelectorAll('button');
+            all.forEach(b => { b.disabled = true; b.classList.remove('correct','wrong'); });
+            const correct = (letter === item.ans);
+            btn.classList.add(correct ? 'correct' : 'wrong');
+            feedback.textContent = correct ? 'Benar.' : ('Salah. Jawaban yang benar: ' + item.ans + '. ' + item.opts[item.ans]);
+            feedback.style.color = correct ? '#2e7d32' : '#b71c1c';
+          });
+          choices.appendChild(btn);
+        });
+
+        box.appendChild(title);
+        box.appendChild(choices);
+        box.appendChild(feedback);
+        container.appendChild(box);
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', function(){
+      const user = window.__currentUser;
+      document.getElementById('hello').textContent = 'Halo, ' + (user && (user.name||user.username) || 'Pengguna');
+
+      document.getElementById('btn-easy').addEventListener('click', ()=>{ window.location.href = 'easy.html'; });
+      document.getElementById('btn-normal').addEventListener('click', ()=>{ window.location.href = 'normal.html'; });
+      document.getElementById('btn-hard').addEventListener('click', ()=>{ window.location.href = 'hard.html'; });
+
+      document.getElementById('logout').addEventListener('click', ()=>{ localStorage.removeItem('nkri_demo_current'); window.location.replace('index.html'); });
+    });
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h2 class="title">Pilih Level Kesulitan</h2>
+      <p id="hello" class="muted" style="margin:6px 0 18px 0"></p>
+      <div class="row">
+        <button id="btn-easy" class="btn btn-ghost" style="flex:1; min-width:120px">Easy</button>
+        <button id="btn-normal" class="btn btn-ghost" style="flex:1; min-width:120px">Normal</button>
+        <button id="btn-hard" class="btn btn-ghost" style="flex:1; min-width:120px">Hard</button>
+      </div>
+      <div id="content" style="margin-top:16px"></div>
+      <div style="margin-top:16px">
+        <button id="logout" class="btn btn-ghost">Logout</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+
+

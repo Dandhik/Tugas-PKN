@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NKRI — Login & Buat Akun</title>
+  <style>
+    :root{
+      --merah:#c62828; /* merah Indonesia (sedikit gelap) */
+      --putih:#ffffff;
+      --gelap:#1f1f1f;
+      --accent:#ffd54f;
+      --card-radius:14px;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--putih) 0 48%,var(--merah) 48% 100%);}
+
+    /* top banner with simple motif */
+    .banner{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 28px;
+      background:transparent;color:var(--gelap);
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:0.6px;
+    }
+    .flag-circle{width:44px;height:44px;border-radius:50%;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,0.08);border:3px solid rgba(0,0,0,0.04)}
+    .flag-circle .top{height:50%;background:var(--merah)}
+    .flag-circle .bot{height:50%;background:var(--putih)}
+
+    .container{
+      max-width:980px;margin:36px auto;padding:20px;display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;
+    }
+
+    .hero{
+      padding:32px;border-radius:var(--card-radius);background:rgba(255,255,255,0.85);box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    }
+    .hero h1{margin:0 0 10px 0;font-size:28px}
+    .hero p{margin:0;color:#333;}
+
+    .card{
+      background:var(--putih);border-radius:12px;padding:22px;box-shadow:0 8px 24px rgba(0,0,0,0.08);
+    }
+
+    /* tabs */
+    .tabs{display:flex;gap:8px;margin-bottom:12px}
+    .tab{flex:1;padding:10px;border-radius:10px;text-align:center;cursor:pointer;font-weight:600}
+    .tab.active{background:linear-gradient(90deg,var(--merah),#e53935);color:var(--putih)}
+    .tab.inactive{background:#f3f3f3;color:#444}
+
+    form{display:flex;flex-direction:column;gap:12px}
+    label{font-size:13px;color:#333}
+    input[type="text"],input[type="password"],input[type="email"]{padding:12px;border-radius:8px;border:1px solid #e6e6e6;font-size:14px}
+    button{padding:12px;border-radius:10px;border:0;font-weight:700;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--merah),#e53935);color:var(--putih)}
+    .btn-ghost{background:transparent;border:1px solid #ddd}
+
+    .small{font-size:13px;color:#666}
+    .muted{color:#888;font-size:13px}
+
+    .meta{display:flex;gap:8px;align-items:center}
+    .garuda{width:100%;height:120px;display:flex;align-items:center;justify-content:center}
+
+    footer{margin-top:28px;text-align:center;color:#222;font-size:13px}
+
+    /* responsive */
+    @media (max-width:920px){
+      .container{grid-template-columns:1fr; padding:12px}
+      .garuda{height:90px}
+    }
+
+    /* subtle batik-like motif in corner (pure CSS) */
+    .motif{position:absolute;right:20px;bottom:20px;opacity:0.06;font-size:120px;transform:rotate(-20deg);pointer-events:none}
+  </style>
+</head>
+<body>
+  <header class="banner">
+    <div class="brand">
+      <div class="flag-circle"><div class="top"></div><div class="bot"></div></div>
+      <div>
+        <div style="font-size:16px">NKRI</div>
+        <div style="font-size:12px;color:#444">Bhinneka Tunggal Ika</div>
+      </div>
+    </div>
+    <div class="muted">Demo login & pembuatan akun — static (localStorage)</div>
+  </header>
+
+  <main class="container">
+    <section class="hero card">
+      <div class="garuda" aria-hidden="true">
+        <!-- simple stylized eagle (non-official) -->
+        <svg width="200" height="120" viewBox="0 0 200 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="garuda stylized">
+          <g fill="none" stroke="#b71c1c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 90 C40 20, 80 20, 100 60 C120 20, 160 20, 190 90" />
+            <path d="M50 80 C65 55, 85 55, 100 75" />
+            <path d="M100 75 C115 55, 135 55, 150 80" />
+            <circle cx="100" cy="40" r="6" fill="#b71c1c"/>
+          </g>
+        </svg>
+      </div>
+      <h1>Pantang Pulang Sebelum Menang</h1>
+      <p>Selamat datang — gunakan formulir di samping untuk masuk atau membuat akun baru. Tema ini terinspirasi warna dan semangat NKRI.</p>
+      <div style="margin-top:10px;color:#444;font-weight:600">Fitur demo:</div>
+      <ul style="margin:8px 0 0 18px;color:#444">
+        <li>Pendaftaran menyimpan akun di localStorage browser</li>
+        <li>Form login memeriksa data yang tersimpan</li>
+        <li>Desain responsif, tema merah-putih</li>
+      </ul>
+    </section>
+
+    <aside class="card">
+      <div class="tabs" role="tablist">
+        <div id="tab-login" class="tab active" role="tab" aria-selected="true">Login</div>
+        <div id="tab-register" class="tab inactive" role="tab">Buat Akun</div>
+      </div>
+
+      <div id="panels">
+        <div id="panel-login">
+          <form id="form-login" autocomplete="off">
+            <label for="login-username">Username atau Email</label>
+            <input id="login-username" type="text" required placeholder="contoh: budi atau budi@mail.com" />
+
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password" required placeholder="••••••••" />
+
+            <button type="submit" class="btn-primary">Masuk</button>
+            <div class="meta">
+              <div class="small muted">Belum punya akun?</div>
+              <button id="goto-register" type="button" class="btn-ghost" style="margin-left:auto">Buat Akun</button>
+            </div>
+          </form>
+          <div id="login-msg" class="small" style="margin-top:10px;color:#b71c1c"></div>
+        </div>
+
+        <div id="panel-register" style="display:none">
+          <form id="form-register" autocomplete="off">
+            <label for="reg-name">Nama Lengkap</label>
+            <input id="reg-name" type="text" required placeholder="Nama Anda" />
+
+            <label for="reg-email">Email</label>
+            <input id="reg-email" type="email" required placeholder="email@domain.com" />
+
+            <label for="reg-username">Username</label>
+            <input id="reg-username" type="text" required placeholder="username" />
+
+            <label for="reg-password">Password</label>
+            <input id="reg-password" type="password" required placeholder="minimal 6 karakter" />
+
+            <button type="submit" class="btn-primary">Buat Akun</button>
+            <div class="meta" style="margin-top:6px">
+              <div class="small muted">Sudah punya akun?</div>
+              <button id="goto-login" type="button" class="btn-ghost" style="margin-left:auto">Login</button>
+            </div>
+          </form>
+          <div id="reg-msg" class="small" style="margin-top:10px;color:green"></div>
+        </div>
+      </div>
+
+      <footer>
+        <div style="font-weight:700">NKRI — Bersatu Kita Teguh</div>
+        <div class="muted">Demo static • tidak menggunakan server</div>
+      </footer>
+    </aside>
+  </main>
+
+  <div class="motif">• • • • •</div>
+
+  <script>
+    // Simple tab logic
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const panelLogin = document.getElementById('panel-login');
+    const panelRegister = document.getElementById('panel-register');
+
+    function showLogin(){
+      tabLogin.classList.add('active');tabLogin.classList.remove('inactive');
+      tabRegister.classList.add('inactive');tabRegister.classList.remove('active');
+      panelLogin.style.display='block';panelRegister.style.display='none';
+    }
+    function showRegister(){
+      tabRegister.classList.add('active');tabRegister.classList.remove('inactive');
+      tabLogin.classList.add('inactive');tabLogin.classList.remove('active');
+      panelLogin.style.display='none';panelRegister.style.display='block';
+    }
+
+    tabLogin.addEventListener('click', showLogin);
+    tabRegister.addEventListener('click', showRegister);
+    document.getElementById('goto-register').addEventListener('click', showRegister);
+    document.getElementById('goto-login').addEventListener('click', showLogin);
+
+    // localStorage key
+    const STORAGE_KEY = 'nkri_demo_users_v1';
+
+    function loadUsers(){
+      try{const raw = localStorage.getItem(STORAGE_KEY); return raw? JSON.parse(raw): []}catch(e){return []}
+    }
+    function saveUsers(users){localStorage.setItem(STORAGE_KEY, JSON.stringify(users));}
+
+    // Register handler
+    document.getElementById('form-register').addEventListener('submit', function(e){
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const username = document.getElementById('reg-username').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+
+      const msg = document.getElementById('reg-msg'); msg.textContent='';
+      if(password.length < 6){ msg.style.color='crimson'; msg.textContent='Password minimal 6 karakter.'; return }
+
+      const users = loadUsers();
+      if(users.some(u=>u.username===username || u.email===email)){
+        msg.style.color='crimson'; msg.textContent='Username atau email sudah terdaftar.'; return
+      }
+
+      // NOTE: This is a demo. NEVER store plaintext passwords in production.
+      users.push({name, email, username, password});
+      saveUsers(users);
+
+      msg.style.color='green'; msg.textContent='Akun berhasil dibuat. Silakan login.';
+      // switch to login after short delay
+      setTimeout(()=>{ showLogin(); document.getElementById('login-username').value = username; },700);
+    });
+
+    // Login handler
+    document.getElementById('form-login').addEventListener('submit', function(e){
+      e.preventDefault();
+      const id = document.getElementById('login-username').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+      const msg = document.getElementById('login-msg'); msg.textContent='';
+
+      const users = loadUsers();
+      const found = users.find(u => (u.username===id || u.email===id) && u.password===password);
+      if(!found){ msg.style.color='crimson'; msg.textContent='Login gagal — username/email atau password salah.'; return }
+
+      msg.style.color='green'; msg.textContent = 'Login berhasil — Halo, ' + (found.name || found.username) + '!';
+      // For demo: store current user
+      localStorage.setItem('nkri_demo_current', JSON.stringify({username:found.username,name:found.name,email:found.email,loginAt:Date.now()}));
+
+      // setelah login sukses, pindah halaman ke pemilihan level
+      setTimeout(()=>{ window.location.href = 'levels.html'; },700);
+    });
+
+    // small utility to prevent XSS in demo
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[c]});}
+
+    // populate with a sample account if empty (for easier demo)
+    (function seed(){
+      const users = loadUsers();
+      if(users.length===0){
+        users.push({name:'Admin NKRI',email:'admin@nkri.id',username:'admin',password:'admin123'});
+        saveUsers(users);
+      }
+    })();
+  </script>
+</body>
+</html>

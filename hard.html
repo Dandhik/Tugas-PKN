@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NKRI — Hard Quiz</title>
+  <style>
+    :root{ --merah:#c62828; --putih:#ffffff; }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--putih) 0 48%,var(--merah) 48% 100%);font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    .wrap{max-width:760px;margin:32px auto;padding:16px}
+    .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+    .title{margin:0 0 6px 0}
+    .muted{color:#666;font-size:13px}
+    .q-card{background:#fff;border-radius:10px;padding:14px;border:1px solid #eee;margin-top:12px}
+    .q-title{margin:0 0 10px 0;font-weight:600}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn-choice{padding:10px;border-radius:10px;border:1px solid #ddd;background:#fafafa;cursor:pointer;text-align:left}
+    .btn-choice.correct{border-color:#2e7d32;background:#e8f5e9}
+    .btn-choice.wrong{border-color:#b71c1c;background:#ffebee}
+    .q-feedback{font-size:13px;margin-top:8px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .btn{padding:12px;border-radius:10px;border:1px solid #ddd;background:#fafafa;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--merah),#e53935);color:#fff;border:0}
+  </style>
+  <script>
+    // Guard: harus login
+    (function(){
+      try{ const cur = JSON.parse(localStorage.getItem('nkri_demo_current')||'null'); if(!cur){ window.location.replace('index.html'); } }catch(_){ window.location.replace('index.html'); }
+    })();
+  </script>
+  <script>
+    const QUESTIONS = [
+      { q: 'Konsep “Negara Kesatuan dengan sistem desentralisasi” dalam NKRI berarti...', opts: {A:'Semua keputusan diatur oleh pemerintah pusat tanpa campur tangan daerah', B:'Pemerintah daerah memiliki wewenang penuh tanpa campur tangan pusat', C:'Pemerintah daerah menjalankan urusan tertentu berdasarkan pelimpahan wewenang dari pusat', D:'Pemerintah daerah dan pusat memiliki kedudukan yang sama'}, ans: 'C' },
+      { q: 'Pembagian kekuasaan antara pemerintah pusat dan daerah diatur dalam...', opts: {A:'UUD 1945 Bab VI', B:'UUD 1945 Bab VII', C:'UUD 1945 Bab IX', D:'UUD 1945 Bab X'}, ans: 'A' },
+      { q: 'Asas yang digunakan dalam pelaksanaan otonomi daerah dalam NKRI adalah...', opts: {A:'Asas sentralisasi', B:'Asas desentralisasi', C:'Asas federalisme', D:'Asas demokratisasi'}, ans: 'B' },
+      { q: 'Dalam konteks NKRI, arti kedaulatan rakyat adalah...', opts: {A:'Semua keputusan diambil oleh presiden', B:'Rakyat memiliki kekuasaan tertinggi dalam penyelenggaraan negara', C:'Pemerintah pusat berhak menentukan kebijakan tanpa rakyat', D:'Lembaga negara memiliki kedaulatan penuh'}, ans: 'B' },
+      { q: 'Berikut ini yang bukan ancaman terhadap keutuhan NKRI adalah...', opts: {A:'Gerakan separatis', B:'Disintegrasi bangsa', C:'Perbedaan suku dan budaya', D:'Intoleransi antarumat beragama'}, ans: 'C' },
+      { q: 'Salah satu peristiwa sejarah yang pernah mengancam keutuhan NKRI adalah...', opts: {A:'Reformasi 1998', B:'Pemberontakan G30S/PKI', C:'Sidang BPUPKI', D:'Sumpah Pemuda'}, ans: 'B' },
+      { q: 'Nilai-nilai yang dapat memperkuat keutuhan NKRI antara lain adalah...', opts: {A:'Ego daerah dan fanatisme sempit', B:'Nasionalisme dan gotong royong', C:'Individualisme dan liberalisme', D:'Diskriminasi antar daerah'}, ans: 'B' },
+      { q: 'Salah satu alasan Indonesia memilih bentuk negara kesatuan adalah...', opts: {A:'Karena Indonesia negara kecil', B:'Untuk menghindari konflik politik dengan negara tetangga', C:'Karena wilayah Indonesia yang luas dan beragam memerlukan kesatuan pemerintahan', D:'Karena sistem kerajaan tidak sesuai dengan budaya Indonesia'}, ans: 'C' },
+      { q: 'Dalam mempertahankan NKRI, peran TNI dan Polri adalah...', opts: {A:'TNI menjaga ketertiban masyarakat, Polri mempertahankan kedaulatan', B:'TNI menjaga kedaulatan negara, Polri menjaga keamanan dan ketertiban masyarakat', C:'TNI dan Polri memiliki fungsi yang sama dalam bidang pertahanan', D:'TNI berperan dalam bidang politik, Polri di bidang ekonomi'}, ans: 'B' },
+      { q: 'Prinsip utama dalam menjaga keutuhan NKRI berdasarkan Pancasila adalah...', opts: {A:'Mengutamakan kepentingan kelompok', B:'Mengabaikan perbedaan daerah', C:'Menghormati perbedaan dan menjunjung persatuan', D:'Mengedepankan kepentingan pribadi'}, ans: 'C' },
+    ];
+
+    window.addEventListener('DOMContentLoaded', function(){
+      const list = document.getElementById('list');
+      let score = 0;
+      let answeredCount = 0;
+      QUESTIONS.forEach((item, idx) => {
+        const box = document.createElement('div'); box.className='q-card';
+        const t = document.createElement('div'); t.className='q-title'; t.textContent=(idx+1)+'. '+item.q;
+        const choices = document.createElement('div'); choices.className='choices';
+        const fb = document.createElement('div'); fb.className='q-feedback muted';
+        ['A','B','C','D'].forEach(letter=>{
+          const btn=document.createElement('button');
+          btn.type='button'; btn.className='btn-choice'; btn.textContent=letter+'. '+item.opts[letter];
+          btn.addEventListener('click', ()=>{
+            const all = choices.querySelectorAll('button');
+            all.forEach(b=>{ b.disabled=true; b.classList.remove('correct','wrong'); });
+            const correct = (letter===item.ans);
+            btn.classList.add(correct?'correct':'wrong');
+            fb.textContent = correct? 'Benar.' : ('Salah. Jawaban yang benar: '+item.ans+'. '+item.opts[item.ans]);
+            fb.style.color = correct? '#2e7d32' : '#b71c1c';
+            if(correct) score += 10;
+            answeredCount += 1;
+            if(answeredCount === QUESTIONS.length){
+              const showBtn = document.getElementById('show-score');
+              if(showBtn) showBtn.style.display = 'inline-block';
+            }
+          });
+          choices.appendChild(btn);
+        });
+        box.appendChild(t); box.appendChild(choices); box.appendChild(fb); list.appendChild(box);
+      });
+
+      document.getElementById('show-score').addEventListener('click', ()=>{
+        alert('Skor Anda: '+score+' / '+(QUESTIONS.length*10));
+      });
+      document.getElementById('back').addEventListener('click', ()=>{ window.location.href='levels.html'; });
+      document.getElementById('logout').addEventListener('click', ()=>{ localStorage.removeItem('nkri_demo_current'); window.location.replace('index.html'); });
+    });
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h2 class="title">Hard — Kuis NKRI</h2>
+      <div id="list"></div>
+      <div class="row">
+        <button id="back" class="btn">Kembali</button>
+        <button id="show-score" class="btn btn-primary" style="display:none">Lihat Skor</button>
+        <button id="logout" class="btn btn-primary">Logout</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+
+

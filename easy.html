@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NKRI — Easy Quiz</title>
+  <style>
+    :root{ --merah:#c62828; --putih:#ffffff; }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--putih) 0 48%,var(--merah) 48% 100%);font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    .wrap{max-width:760px;margin:32px auto;padding:16px}
+    .card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+    .title{margin:0 0 6px 0}
+    .muted{color:#666;font-size:13px}
+    .q-card{background:#fff;border-radius:10px;padding:14px;border:1px solid #eee;margin-top:12px}
+    .q-title{margin:0 0 10px 0;font-weight:600}
+    .choices{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .btn-choice{padding:10px;border-radius:10px;border:1px solid #ddd;background:#fafafa;cursor:pointer;text-align:left}
+    .btn-choice.correct{border-color:#2e7d32;background:#e8f5e9}
+    .btn-choice.wrong{border-color:#b71c1c;background:#ffebee}
+    .q-feedback{font-size:13px;margin-top:8px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+    .btn{padding:12px;border-radius:10px;border:1px solid #ddd;background:#fafafa;cursor:pointer}
+    .btn-primary{background:linear-gradient(90deg,var(--merah),#e53935);color:#fff;border:0}
+  </style>
+  <script>
+    // Guard: harus login
+    (function(){
+      try{ const cur = JSON.parse(localStorage.getItem('nkri_demo_current')||'null'); if(!cur){ window.location.replace('index.html'); } }catch(_){ window.location.replace('index.html'); }
+    })();
+  </script>
+  <script>
+    const QUESTIONS = [
+      { q: 'NKRI adalah singkatan dari...', opts: {A:'Negara Kesatuan Republik Indonesia', B:'Negara Kemerdekaan Rakyat Indonesia', C:'Negara Kepulauan Republik Indonesia', D:'Negara Kebangsaan Rakyat Indonesia'}, ans: 'A' },
+      { q: 'Dasar negara Indonesia adalah...', opts: {A:'UUD 1945', B:'Pancasila', C:'Proklamasi', D:'Bhinneka Tunggal Ika'}, ans: 'B' },
+      { q: 'Semboyan bangsa Indonesia adalah...', opts: {A:'Tut Wuri Handayani', B:'Merdeka atau Mati', C:'Bhinneka Tunggal Ika', D:'Garuda Pancasila'}, ans: 'C' },
+      { q: 'Bentuk negara Indonesia adalah...', opts: {A:'Republik Federal', B:'Kerajaan', C:'Negara Kesatuan', D:'Negara Bagian'}, ans: 'C' },
+      { q: 'NKRI diproklamasikan pada tanggal...', opts: {A:'17 Agustus 1945', B:'10 November 1945', C:'1 Juni 1945', D:'5 Juli 1959'}, ans: 'A' },
+      { q: 'Lambang negara Indonesia adalah...', opts: {A:'Bendera Merah Putih', B:'Garuda Pancasila', C:'Lagu Indonesia Raya', D:'Burung Rajawali'}, ans: 'B' },
+      { q: 'Lagu kebangsaan Indonesia berjudul...', opts: {A:'Indonesia Merdeka', B:'Tanah Airku', C:'Garuda Pancasila', D:'Indonesia Raya'}, ans: 'D' },
+      { q: 'Arti semboyan Bhinneka Tunggal Ika adalah...', opts: {A:'Bersatu kita teguh', B:'Berbeda-beda tetapi tetap satu', C:'Satu nusa satu bangsa', D:'Indonesia maju bersama'}, ans: 'B' },
+      { q: 'Tujuan utama menjaga keutuhan NKRI adalah...', opts: {A:'Agar negara lain takut', B:'Agar Indonesia tetap bersatu dan damai', C:'Agar pemerintah mudah mengatur rakyat', D:'Agar semua daerah menjadi sama'}, ans: 'B' },
+      { q: 'Bendera Merah Putih melambangkan...', opts: {A:'Keberanian dan kesucian', B:'Kekuatan dan kemerdekaan', C:'Keadilan dan kesejahteraan', D:'Perdamaian dan persatuan'}, ans: 'A' },
+    ];
+
+    window.addEventListener('DOMContentLoaded', function(){
+      const list = document.getElementById('list');
+      let score = 0;
+      let answeredCount = 0;
+      QUESTIONS.forEach((item, idx) => {
+        const box = document.createElement('div'); box.className='q-card';
+        const t = document.createElement('div'); t.className='q-title'; t.textContent=(idx+1)+'. '+item.q;
+        const choices = document.createElement('div'); choices.className='choices';
+        const fb = document.createElement('div'); fb.className='q-feedback muted';
+        ['A','B','C','D'].forEach(letter=>{
+          const btn=document.createElement('button');
+          btn.type='button'; btn.className='btn-choice'; btn.textContent=letter+'. '+item.opts[letter];
+          btn.addEventListener('click', ()=>{
+            const all = choices.querySelectorAll('button');
+            all.forEach(b=>{ b.disabled=true; b.classList.remove('correct','wrong'); });
+            const correct = (letter===item.ans);
+            btn.classList.add(correct?'correct':'wrong');
+            fb.textContent = correct? 'Benar.' : ('Salah. Jawaban yang benar: '+item.ans+'. '+item.opts[item.ans]);
+            fb.style.color = correct? '#2e7d32' : '#b71c1c';
+            if(correct) score += 10;
+            answeredCount += 1;
+            if(answeredCount === QUESTIONS.length){
+              const showBtn = document.getElementById('show-score');
+              if(showBtn) showBtn.style.display = 'inline-block';
+            }
+          });
+          choices.appendChild(btn);
+        });
+        box.appendChild(t); box.appendChild(choices); box.appendChild(fb); list.appendChild(box);
+      });
+
+      document.getElementById('show-score').addEventListener('click', ()=>{
+        alert('Skor Anda: '+score+' / '+(QUESTIONS.length*10));
+      });
+      document.getElementById('back').addEventListener('click', ()=>{ window.location.href='levels.html'; });
+      document.getElementById('logout').addEventListener('click', ()=>{ localStorage.removeItem('nkri_demo_current'); window.location.replace('index.html'); });
+    });
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <h2 class="title">Easy — Kuis NKRI</h2>
+      <div id="list"></div>
+      <div class="row">
+        <button id="back" class="btn">Kembali</button>
+        <button id="show-score" class="btn btn-primary" style="display:none">Lihat Skor</button>
+        <button id="logout" class="btn btn-primary">Logout</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
+
+
